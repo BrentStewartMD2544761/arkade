@@ -20,11 +20,6 @@ const (
 
 	firecrackerOwner = "firecracker-microvm"
 	firecrackerRepo  = "firecracker"
-
-	repoFlagName     = "repo"
-	versionFlagName  = "version"
-	pathFlagName     = "path"
-	progressFlagName = "progress"
 )
 
 func MakeInstallFirecracker() *cobra.Command {
@@ -38,14 +33,14 @@ func MakeInstallFirecracker() *cobra.Command {
 		SilenceUsage: true,
 	}
 
-	command.Flags().StringP(versionFlagName, "v", githubLatest, "The version for Firecracker to install")
-	command.Flags().StringP(pathFlagName, "p", "/usr/local/bin", "Installation path, where a go subfolder will be created")
-	command.Flags().Bool(progressFlagName, true, "Show download progress")
+	command.Flags().StringP("version", "v", githubLatest, "The version for Firecracker to install")
+	command.Flags().StringP("path", "p", "/usr/local/bin", "Installation path, where a go subfolder will be created")
+	command.Flags().Bool("progress", true, "Show download progress")
 
 	command.RunE = func(cmd *cobra.Command, args []string) error {
-		installPath, _ := cmd.Flags().GetString(pathFlagName)
-		version, _ := cmd.Flags().GetString(versionFlagName)
-		progress, _ := cmd.Flags().GetBool(progressFlagName)
+		installPath, _ := cmd.Flags().GetString("path")
+		version, _ := cmd.Flags().GetString("version")
+		progress, _ := cmd.Flags().GetBool("progress")
 
 		fmt.Printf("Installing Firecracker to %s\n", installPath)
 
@@ -107,7 +102,7 @@ func MakeInstallFirecracker() *cobra.Command {
 			fmt.Sprintf("%s/jailer-%s-%s", tempUnpackPath, version, arch):      fmt.Sprintf("%s/jailer", installPath),
 		}
 		for src, dst := range filesToCopy {
-			if _, copyErr := get.CopyFile(src, dst); copyErr != nil {
+			if _, err := get.CopyFile(src, dst); err != nil {
 				return err
 			}
 		}
